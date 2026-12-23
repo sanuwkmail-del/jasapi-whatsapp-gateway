@@ -1,13 +1,15 @@
-# Render Blueprint — deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine) + PostgreSQL DB
+# Render Blueprint (FREE TIER) — deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine) + PostgreSQL DB
 # Docs: https://render.com/docs/blueprint-spec
-# NOTE: If you want to test on the FREE tier first, deploy the 2 services manually via Render Dashboard
-# (Persistent Disks require at least the Starter plan; without a disk, WhatsApp QR sessions reset on restart).
+# NOTE: Free tier notes:
+#  - Persistent Disks require a paid Starter plan, so WhatsApp QR sessions are stored in /app/sessions and reset on restart/redeploy.
+#  - Render Free PostgreSQL expires after 30 days (upgrade or switch DB_URL to an external DB like Neon/Supabase/MySQL before expiry).
+#  - Ping BOTH /health (wa-engine) and /up (jasapi-web) every 5 minutes via UptimeRobot to keep services awake.
 
 databases:
   - name: jasapi-db
     databaseName: jasapi
     user: jasapi
-    plan: basic-256mb
+    plan: free
     region: singapore
 
 services:
@@ -19,13 +21,9 @@ services:
     runtime: docker
     rootDir: wa-engine
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     region: singapore
     healthCheckPath: /health
-    disk:
-      name: wa-sessions
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
@@ -34,7 +32,7 @@ services:
       - key: PORT
         value: 3001
       - key: SESSIONS_DIR
-        value: /var/data/sessions
+        value: /app/sessions
       - key: ENGINE_SECRET
         generateValue: true
       # Set after first deploy to: https://<your-laravel-url>/api/internal/engine-webhook
@@ -49,7 +47,7 @@ services:
     runtime: docker
     rootDir: xoftapi
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     region: singapore
     healthCheckPath: /up
     envVars:
