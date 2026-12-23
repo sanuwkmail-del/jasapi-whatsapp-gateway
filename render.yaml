@@ -1,0 +1,107 @@
+# Render Blueprint — deploys BOTH Laravel (xoftapi-web) + Node.js Baileys Engine (xoftapi-wa-engine) + PostgreSQL DB
+# Docs: https://render.com/docs/blueprint-spec
+# NOTE: If you want to test on the FREE tier first, deploy the 2 services manually via Render Dashboard
+# (Persistent Disks require at least the Starter plan; without a disk, WhatsApp QR sessions reset on restart).
+
+databases:
+  - name: xoftapi-db
+    databaseName: xoftapi
+    user: xoftapi
+    plan: basic-256mb
+    region: singapore
+
+services:
+  # ------------------------------------------------------------------
+  # 1) Node.js WhatsApp Baileys Engine (Backend)
+  # ------------------------------------------------------------------
+  - type: web
+    name: xoftapi-wa-engine
+    runtime: docker
+    rootDir: wa-engine
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    disk:
+      name: wa-sessions
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3001
+      - key: SESSIONS_DIR
+        value: /var/data/sessions
+      - key: ENGINE_SECRET
+        generateValue: true
+      # Set after first deploy to: https://<your-laravel-url>/api/internal/engine-webhook
+      - key: LARAVEL_WEBHOOK_URL
+        sync: false
+
+  # ------------------------------------------------------------------
+  # 2) Laravel 12 Web Console + API + Queue Worker (Frontend/API)
+  # ------------------------------------------------------------------
+  - type: web
+    name: xoftapi-web
+    runtime: docker
+    rootDir: xoftapi
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: XoftAPI
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # Generate a Laravel key locally via: php artisan key:generate --show
+      - key: APP_KEY
+        sync: false
+      # Set to your Render URL or custom client domain (e.g. https://xoftapi-web.onrender.com)
+      - key: APP_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: xoftapi-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: RUN_QUEUE_WORKER
+        value: "true"
+      # Shared secret automatically synced with wa-engine
+      - key: WA_ENGINE_SECRET
+        fromService:
+          type: web
+          name: xoftapi-wa-engine
+          envVarKey: ENGINE_SECRET
+      # Set to your wa-engine URL (e.g. https://xoftapi-wa-engine.onrender.com)
+      - key: WA_ENGINE_URL
+        sync: false
+      - key: WA_ENGINE_TIMEOUT
+        value: "30"
+      # Optional: customize initial client admin login created on first deploy
+      - key: ADMIN_USERNAME
+        value: smartxoftapi
+      - key: ADMIN_NAME
+        value: Admin
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        sync: false

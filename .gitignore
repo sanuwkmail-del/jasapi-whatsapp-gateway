@@ -1,0 +1,26 @@
+# Secrets & local archives — NEVER push these to GitHub
+**/.env
+**/.env.backup
+**/.env.production
+*.zip
+*.sql
+*.log
+
+# Dependencies & runtime data
+xoftapi/vendor/
+xoftapi/node_modules/
+xoftapi/public/build/
+xoftapi/public/hot
+xoftapi/public/storage
+xoftapi/database/*.sqlite
+xoftapi/storage/logs/*
+xoftapi/storage/framework/sessions/*
+xoftapi/storage/framework/views/*
+xoftapi/storage/framework/cache/data/*
+xoftapi/bootstrap/cache/*.php
+
+wa-engine/node_modules/
+wa-engine/sessions/
+
+.DS_Store
+Thumbs.db
