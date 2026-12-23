@@ -39,6 +39,27 @@ php artisan config:clear || true
 php artisan route:clear || true
 php artisan view:clear || true
 
+# Ensure PostgreSQL schema exists when using a dedicated DB_SCHEMA (e.g. jasapi)
+if [ "${DB_CONNECTION:-}" = "pgsql" ] && [ -n "${DB_URL:-}" ] && [ "${DB_SCHEMA:-public}" != "public" ]; then
+    php -r '
+        $schema = preg_replace("/[^a-zA-Z0-9_]/", "", getenv("DB_SCHEMA") ?: "");
+        $url = getenv("DB_URL");
+        if ($schema && $url) {
+            try {
+                $parts = parse_url($url);
+                parse_str($parts["query"] ?? "", $query);
+                $ssl = !empty($query["sslmode"]) ? ";sslmode=" . $query["sslmode"] : "";
+                $dsn = sprintf("pgsql:host=%s;port=%d;dbname=%s%s", $parts["host"], $parts["port"] ?? 5432, ltrim($parts["path"] ?? "", "/"), $ssl);
+                $pdo = new PDO($dsn, urldecode($parts["user"] ?? ""), urldecode($parts["pass"] ?? ""), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                $pdo->exec("CREATE SCHEMA IF NOT EXISTS \"" . $schema . "\"");
+                echo "[entrypoint] Ensured PostgreSQL schema: {$schema}\n";
+            } catch (Throwable $e) {
+                echo "[entrypoint] WARNING: Could not ensure schema {$schema}: " . $e->getMessage() . "\n";
+            }
+        }
+    ' || true
+fi
+
 # Run migrations and idempotent initial admin seed
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     echo "[entrypoint] Running database migrations..."

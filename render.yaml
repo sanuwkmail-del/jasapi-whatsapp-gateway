@@ -1,16 +1,10 @@
-# Render Blueprint (FREE TIER) — deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine) + PostgreSQL DB
+# Render Blueprint (FREE TIER) — deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine)
 # Docs: https://render.com/docs/blueprint-spec
-# NOTE: Free tier notes:
-#  - Persistent Disks require a paid Starter plan, so WhatsApp QR sessions are stored in /app/sessions and reset on restart/redeploy.
-#  - Render Free PostgreSQL expires after 30 days (upgrade or switch DB_URL to an external DB like Neon/Supabase/MySQL before expiry).
+# NOTE:
+#  - Render allows only 1 active Free PostgreSQL database per workspace (your workspace already uses jasmin-agro-db).
+#  - Provide DB_URL from a free forever PostgreSQL host like Neon (neon.tech) or Supabase (supabase.com),
+#    OR reuse your existing Postgres with a separate DB_SCHEMA=jasapi, OR set DB_CONNECTION=sqlite for temporary testing.
 #  - Ping BOTH /health (wa-engine) and /up (jasapi-web) every 5 minutes via UptimeRobot to keep services awake.
-
-databases:
-  - name: jasapi-db
-    databaseName: jasapi
-    user: jasapi
-    plan: free
-    region: singapore
 
 services:
   # ------------------------------------------------------------------
@@ -69,10 +63,11 @@ services:
         value: info
       - key: DB_CONNECTION
         value: pgsql
+      # Paste your external PostgreSQL URL (Neon/Supabase) OR leave blank if switching DB_CONNECTION=sqlite
       - key: DB_URL
-        fromDatabase:
-          name: jasapi-db
-          property: connectionString
+        sync: false
+      - key: DB_SCHEMA
+        value: jasapi
       - key: SESSION_DRIVER
         value: database
       - key: QUEUE_CONNECTION
