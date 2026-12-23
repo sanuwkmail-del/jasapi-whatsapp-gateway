@@ -22,11 +22,35 @@ if [ -n "${DB_URL:-}" ] && [ -z "${DB_CONNECTION:-}" ]; then
     esac
 fi
 
-# Ensure SQLite file exists if using sqlite
-if [ "${DB_CONNECTION:-}" = "sqlite" ]; then
-    mkdir -p /var/www/html/database
-    touch /var/www/html/database/database.sqlite
-    chown www-data:www-data /var/www/html/database/database.sqlite
+# Fallback to SQLite if pgsql/mysql is configured without DB_URL or DB_HOST (mirrors rafeek-motors free setup)
+if [ "${DB_CONNECTION:-sqlite}" = "pgsql" ] && [ -z "${DB_URL:-}" ] && [ -z "${DB_HOST:-}" ]; then
+    echo "[entrypoint] No DB_URL/DB_HOST provided — falling back to SQLite"
+    export DB_CONNECTION="sqlite"
+fi
+
+# Ensure SQLite file exists with WAL mode & busy_timeout so Apache + queue worker share cleanly
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+    export DB_DATABASE="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
+    mkdir -p "$(dirname "$DB_DATABASE")"
+    touch "$DB_DATABASE"
+    php -r '
+        $db = getenv("DB_DATABASE");
+        if ($db && file_exists($db)) {
+            $pdo = new PDO("sqlite:" . $db);
+            $pdo->exec("PRAGMA journal_mode=WAL;");
+            $pdo->exec("PRAGMA busy_timeout=5000;");
+        }
+    ' || true
+    chown www-data:www-data "$DB_DATABASE" "$(dirname "$DB_DATABASE")" || true
+fi
+
+# Ensure APP_KEY is a valid Laravel base64: 32-byte key
+# (Render's generateValue: true emits a random string without the "base64:" prefix)
+if [ -z "${APP_KEY:-}" ]; then
+    echo "[entrypoint] WARNING: APP_KEY not set — generating key"
+    export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+elif [[ "${APP_KEY}" != base64:* ]] && [ "${#APP_KEY}" -ne 32 ]; then
+    export APP_KEY="base64:$(php -r 'echo base64_encode(hash("sha256", getenv("APP_KEY"), true));')"
 fi
 
 # Ensure required storage directories exist & stay writable

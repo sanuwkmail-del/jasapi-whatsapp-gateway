@@ -1,10 +1,9 @@
-# Render Blueprint (FREE TIER) — deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine)
-# Docs: https://render.com/docs/blueprint-spec
+# Render Blueprint (FREE TIER — same SQLite zero-cost setup as rafeek-motors)
+# Deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine) with ZERO external DB required.
 # NOTE:
-#  - Render allows only 1 active Free PostgreSQL database per workspace (your workspace already uses jasmin-agro-db).
-#  - Provide DB_URL from a free forever PostgreSQL host like Neon (neon.tech) or Supabase (supabase.com),
-#    OR reuse your existing Postgres with a separate DB_SCHEMA=jasapi, OR set DB_CONNECTION=sqlite for temporary testing.
+#  - Free tier note: without a paid Starter Persistent Disk, SQLite DB & WhatsApp QR sessions reset on container restart/redeploy.
 #  - Ping BOTH /health (wa-engine) and /up (jasapi-web) every 5 minutes via UptimeRobot to keep services awake.
+#  - To upgrade to permanent PostgreSQL later, simply set DB_CONNECTION=pgsql and DB_URL=<postgres-url> in Render env vars.
 
 services:
   # ------------------------------------------------------------------
@@ -29,9 +28,8 @@ services:
         value: /app/sessions
       - key: ENGINE_SECRET
         generateValue: true
-      # Set after first deploy to: https://<your-laravel-url>/api/internal/engine-webhook
       - key: LARAVEL_WEBHOOK_URL
-        sync: false
+        value: https://jasapi-web.onrender.com/api/internal/engine-webhook
 
   # ------------------------------------------------------------------
   # 2) Laravel 12 Web Console + API + Queue Worker (Frontend/API)
@@ -51,23 +49,18 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
-      # Generate a Laravel key locally via: php artisan key:generate --show
       - key: APP_KEY
-        sync: false
-      # Set to your Render URL or custom client domain (e.g. https://jasapi-web.onrender.com)
+        generateValue: true
       - key: APP_URL
-        sync: false
+        value: https://jasapi-web.onrender.com
       - key: LOG_CHANNEL
         value: stderr
       - key: LOG_LEVEL
         value: info
       - key: DB_CONNECTION
-        value: pgsql
-      # Paste your external PostgreSQL URL (Neon/Supabase) OR leave blank if switching DB_CONNECTION=sqlite
-      - key: DB_URL
-        sync: false
-      - key: DB_SCHEMA
-        value: jasapi
+        value: sqlite
+      - key: DB_DATABASE
+        value: /var/www/html/database/database.sqlite
       - key: SESSION_DRIVER
         value: database
       - key: QUEUE_CONNECTION
@@ -78,23 +71,18 @@ services:
         value: "true"
       - key: RUN_QUEUE_WORKER
         value: "true"
-      # Shared secret automatically synced with wa-engine
       - key: WA_ENGINE_SECRET
         fromService:
           type: web
           name: jasapi-wa-engine
           envVarKey: ENGINE_SECRET
-      # Set to your wa-engine URL (e.g. https://jasapi-wa-engine.onrender.com)
       - key: WA_ENGINE_URL
-        sync: false
+        value: https://jasapi-wa-engine.onrender.com
       - key: WA_ENGINE_TIMEOUT
         value: "30"
-      # Optional: customize initial client admin login created on first deploy
       - key: ADMIN_USERNAME
         value: jasapiadmin
       - key: ADMIN_NAME
         value: JasApi Admin
       - key: ADMIN_EMAIL
         value: admin@jasapi.local
-      - key: ADMIN_PASSWORD
-        sync: false
