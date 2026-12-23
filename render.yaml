@@ -1,12 +1,12 @@
-# Render Blueprint — deploys BOTH Laravel (xoftapi-web) + Node.js Baileys Engine (xoftapi-wa-engine) + PostgreSQL DB
+# Render Blueprint — deploys BOTH Laravel (jasapi-web) + Node.js Baileys Engine (jasapi-wa-engine) + PostgreSQL DB
 # Docs: https://render.com/docs/blueprint-spec
 # NOTE: If you want to test on the FREE tier first, deploy the 2 services manually via Render Dashboard
 # (Persistent Disks require at least the Starter plan; without a disk, WhatsApp QR sessions reset on restart).
 
 databases:
-  - name: xoftapi-db
-    databaseName: xoftapi
-    user: xoftapi
+  - name: jasapi-db
+    databaseName: jasapi
+    user: jasapi
     plan: basic-256mb
     region: singapore
 
@@ -15,7 +15,7 @@ services:
   # 1) Node.js WhatsApp Baileys Engine (Backend)
   # ------------------------------------------------------------------
   - type: web
-    name: xoftapi-wa-engine
+    name: jasapi-wa-engine
     runtime: docker
     rootDir: wa-engine
     dockerfilePath: ./Dockerfile
@@ -45,7 +45,7 @@ services:
   # 2) Laravel 12 Web Console + API + Queue Worker (Frontend/API)
   # ------------------------------------------------------------------
   - type: web
-    name: xoftapi-web
+    name: jasapi-web
     runtime: docker
     rootDir: xoftapi
     dockerfilePath: ./Dockerfile
@@ -54,7 +54,7 @@ services:
     healthCheckPath: /up
     envVars:
       - key: APP_NAME
-        value: XoftAPI
+        value: JasApi
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
@@ -62,7 +62,7 @@ services:
       # Generate a Laravel key locally via: php artisan key:generate --show
       - key: APP_KEY
         sync: false
-      # Set to your Render URL or custom client domain (e.g. https://xoftapi-web.onrender.com)
+      # Set to your Render URL or custom client domain (e.g. https://jasapi-web.onrender.com)
       - key: APP_URL
         sync: false
       - key: LOG_CHANNEL
@@ -73,7 +73,7 @@ services:
         value: pgsql
       - key: DB_URL
         fromDatabase:
-          name: xoftapi-db
+          name: jasapi-db
           property: connectionString
       - key: SESSION_DRIVER
         value: database
@@ -89,19 +89,19 @@ services:
       - key: WA_ENGINE_SECRET
         fromService:
           type: web
-          name: xoftapi-wa-engine
+          name: jasapi-wa-engine
           envVarKey: ENGINE_SECRET
-      # Set to your wa-engine URL (e.g. https://xoftapi-wa-engine.onrender.com)
+      # Set to your wa-engine URL (e.g. https://jasapi-wa-engine.onrender.com)
       - key: WA_ENGINE_URL
         sync: false
       - key: WA_ENGINE_TIMEOUT
         value: "30"
       # Optional: customize initial client admin login created on first deploy
       - key: ADMIN_USERNAME
-        value: smartxoftapi
+        value: jasapiadmin
       - key: ADMIN_NAME
-        value: Admin
+        value: JasApi Admin
       - key: ADMIN_EMAIL
-        value: admin@example.com
+        value: admin@jasapi.local
       - key: ADMIN_PASSWORD
         sync: false

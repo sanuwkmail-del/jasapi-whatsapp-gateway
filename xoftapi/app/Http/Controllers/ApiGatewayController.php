@@ -37,7 +37,7 @@ class ApiGatewayController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'idMessage' => 'XOFT_' . $log->id,
+            'idMessage' => 'JAS_' . $log->id,
             'message' => $media === [] ? 'Message sent successfully' : 'File sent successfully',
         ]);
     }

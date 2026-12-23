@@ -11,11 +11,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(
-            ['username' => env('ADMIN_USERNAME', 'smartxoftapi')],
+            ['username' => env('ADMIN_USERNAME', 'jasapiadmin')],
             [
-                'name' => env('ADMIN_NAME', 'Smartxoft Admin'),
-                'email' => env('ADMIN_EMAIL', 'admin@xoftapi.local'),
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'xodtapi12345')),
+                'name' => env('ADMIN_NAME', 'JasApi Admin'),
+                'email' => env('ADMIN_EMAIL', 'admin@jasapi.local'),
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'jasapi12345')),
             ]
         );
     }

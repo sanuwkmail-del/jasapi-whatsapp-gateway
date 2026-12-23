@@ -16,7 +16,7 @@ app.use(express.json({ limit: '25mb' }));
 const PORT = process.env.PORT || process.env.ENGINE_PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
 const LARAVEL_WEBHOOK_URL = process.env.LARAVEL_WEBHOOK_URL || 'http://127.0.0.1:8000/api/internal/engine-webhook';
-const ENGINE_SECRET = process.env.ENGINE_SECRET || 'xoftapi-local-secret';
+const ENGINE_SECRET = process.env.ENGINE_SECRET || 'jasapi-local-secret';
 const SESSIONS_DIR = path.resolve(process.env.SESSIONS_DIR || './sessions');
 
 if (!fs.existsSync(SESSIONS_DIR)) {
@@ -88,7 +88,7 @@ async function startInstance(instanceCode) {
         version,
         auth: state,
         logger: pino({ level: 'silent' }),
-        browser: ['XoftAPI', 'Chrome', '1.0.0'],
+        browser: ['JasApi', 'Chrome', '1.0.0'],
         syncFullHistory: false,
     });
 
@@ -115,7 +115,7 @@ async function startInstance(instanceCode) {
             entry.status = 'authorized';
             const rawId = sock.user?.id || '';
             entry.phone = rawId.split(':')[0].split('@')[0] || null;
-            console.log(`[XoftAPI Engine] Instance ${instanceCode} authorized (${entry.phone})`);
+            console.log(`[JasApi Engine] Instance ${instanceCode} authorized (${entry.phone})`);
             await notifyLaravel({
                 event: 'stateChanged',
                 instanceCode,
@@ -142,11 +142,11 @@ async function startInstance(instanceCode) {
             });
 
             if (loggedOut) {
-                console.log(`[XoftAPI Engine] Instance ${instanceCode} logged out. Clearing session.`);
+                console.log(`[JasApi Engine] Instance ${instanceCode} logged out. Clearing session.`);
                 sessions.delete(instanceCode);
                 fs.rmSync(sessionPath, { recursive: true, force: true });
             } else {
-                console.log(`[XoftAPI Engine] Instance ${instanceCode} disconnected (code ${statusCode}). Reconnecting in 3s...`);
+                console.log(`[JasApi Engine] Instance ${instanceCode} disconnected (code ${statusCode}). Reconnecting in 3s...`);
                 setTimeout(() => {
                     if (sessions.has(instanceCode)) {
                         startInstance(instanceCode).catch(console.error);
@@ -221,7 +221,7 @@ async function buildWhatsAppPayload({ message, fileUrl, fileBase64, fileName, mi
         buffer = Buffer.from(fileBase64, 'base64');
     } else {
         const res = await fetch(fileUrl, {
-            headers: { 'User-Agent': 'XoftAPI-Engine/1.0' },
+            headers: { 'User-Agent': 'JasApi-Engine/1.0' },
         });
         if (!res.ok) {
             throw new Error(`Failed to fetch file URL (HTTP ${res.status})`);
@@ -300,7 +300,7 @@ app.post('/instances/:code/send', async (req, res) => {
             to: cleanTarget,
         });
     } catch (err) {
-        console.error(`[XoftAPI Engine] Send failed for ${code}:`, err);
+        console.error(`[JasApi Engine] Send failed for ${code}:`, err);
         res.status(500).json({ error: err.message || 'Send failed' });
     }
 });
@@ -311,13 +311,13 @@ function restoreExistingSessions() {
     const dirs = fs.readdirSync(SESSIONS_DIR, { withFileTypes: true });
     for (const dir of dirs) {
         if (dir.isDirectory()) {
-            console.log(`[XoftAPI Engine] Restoring session: ${dir.name}`);
+            console.log(`[JasApi Engine] Restoring session: ${dir.name}`);
             startInstance(dir.name).catch(console.error);
         }
     }
 }
 
 app.listen(PORT, HOST, () => {
-    console.log(`[XoftAPI Engine] Running at http://${HOST}:${PORT}`);
+    console.log(`[JasApi Engine] Running at http://${HOST}:${PORT}`);
     restoreExistingSessions();
 });

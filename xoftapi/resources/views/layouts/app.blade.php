@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name', 'XoftAPI') . ' — WhatsApp Gateway Console')</title>
+    <title>@yield('title', config('app.name', 'JasApi') . ' — WhatsApp Gateway Console')</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -545,10 +545,10 @@
         <div class="container topbar-inner">
             <a href="{{ route('instances.index') }}" class="brand">
                 <span class="brand-logo-wrap">
-                    <img src="{{ asset('logo.png') }}" alt="{{ config('app.name', 'XoftAPI') }} Logo" class="brand-logo">
+                    <img src="{{ asset('logo.png') }}" alt="{{ config('app.name', 'JasApi') }} Logo" class="brand-logo">
                 </span>
                 <div class="brand-text">
-                    <span class="brand-name">{{ config('app.name', 'XoftAPI') }}</span>
+                    <span class="brand-name">{{ config('app.name', 'JasApi') }}</span>
                     <span class="brand-sub">Self-Hosted WhatsApp Gateway</span>
                 </div>
             </a>

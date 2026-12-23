@@ -1,7 +1,7 @@
 {
-  "name": "xoftapi-wa-engine",
+  "name": "jasapi-wa-engine",
   "version": "1.0.0",
-  "description": "XoftAPI Multi-Instance WhatsApp Baileys Engine",
+  "description": "JasApi Multi-Instance WhatsApp Baileys Engine",
   "type": "module",
   "main": "server.js",
   "scripts": {

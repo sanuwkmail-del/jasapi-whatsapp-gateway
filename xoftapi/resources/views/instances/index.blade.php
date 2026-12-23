@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', config('app.name', 'XoftAPI') . ' — Instance List')
+@section('title', config('app.name', 'JasApi') . ' — Instance List')
 
 @push('styles')
 <style>
@@ -629,7 +629,7 @@
 
         <div class="hero-banner-content">
             <div class="hero-console-left">
-                <h1 class="hero-console-title">{{ config('app.name', 'XoftAPI') }} Console</h1>
+                <h1 class="hero-console-title">{{ config('app.name', 'JasApi') }} Console</h1>
                 <div class="hero-console-subtitle">WhatsApp Gateway Management</div>
                 <p class="hero-console-desc">
                     Connect your WhatsApp accounts via QR, manage instance tokens, and dispatch messages reliably.
@@ -797,7 +797,7 @@
                 </svg>
             </div>
             <h3>No WhatsApp instances found</h3>
-            <p>Create your first {{ config('app.name', 'XoftAPI') }} instance to generate an API token and link your WhatsApp account.</p>
+            <p>Create your first {{ config('app.name', 'JasApi') }} instance to generate an API token and link your WhatsApp account.</p>
             <button type="button" class="btn btn-primary" onclick="document.getElementById('createModal').classList.add('open')">
                 + Create First Instance
             </button>

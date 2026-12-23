@@ -25,13 +25,13 @@ class XoftApiTest extends TestCase
         $this->get('/')->assertRedirect('/login');
 
         $this->post('/login', [
-            'username' => 'smartxoftapi',
+            'username' => 'jasapiadmin',
             'password' => 'wrongpass',
         ])->assertSessionHasErrors('username');
 
         $this->post('/login', [
-            'username' => 'smartxoftapi',
-            'password' => 'xodtapi12345',
+            'username' => 'jasapiadmin',
+            'password' => 'jasapi12345',
         ])->assertRedirect('/');
 
         $this->assertAuthenticated();
@@ -40,20 +40,20 @@ class XoftApiTest extends TestCase
     public function test_dashboard_loads_and_instance_can_be_created(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $user = User::where('username', 'smartxoftapi')->firstOrFail();
+        $user = User::where('username', 'jasapiadmin')->firstOrFail();
 
         $response = $this->actingAs($user)->get('/');
         $response->assertStatus(200);
-        $response->assertSee('XoftAPI Console');
+        $response->assertSee('JasApi Console');
 
         $store = $this->actingAs($user)->post('/instances', [
-            'name' => 'Smartxoft Sales',
+            'name' => 'JasApi Sales',
             'daily_limit' => 150,
         ]);
 
         $instance = Instance::first();
         $this->assertNotNull($instance);
-        $this->assertSame('Smartxoft Sales', $instance->name);
+        $this->assertSame('JasApi Sales', $instance->name);
         $this->assertSame(150, $instance->daily_limit);
 
         $store->assertRedirect(route('instances.show', $instance));
@@ -156,7 +156,7 @@ class XoftApiTest extends TestCase
         ]);
 
         $this->seed(DatabaseSeeder::class);
-        $user = User::where('username', 'smartxoftapi')->firstOrFail();
+        $user = User::where('username', 'jasapiadmin')->firstOrFail();
 
         $instance = Instance::create([
             'instance_code' => '7100692486',
@@ -226,7 +226,7 @@ class XoftApiTest extends TestCase
         ]);
 
         $this->seed(DatabaseSeeder::class);
-        $user = User::where('username', 'smartxoftapi')->firstOrFail();
+        $user = User::where('username', 'jasapiadmin')->firstOrFail();
 
         $instance = Instance::create([
             'instance_code' => '7100999005',

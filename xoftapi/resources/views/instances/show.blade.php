@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', config('app.name', 'XoftAPI') . " — Instance #{$instance->instance_code}")
+@section('title', config('app.name', 'JasApi') . " — Instance #{$instance->instance_code}")
 
 @push('styles')
 <style>
@@ -340,7 +340,7 @@
                         </div>
                         <div style="margin-bottom: 14px;">
                             <label class="label">Message / Caption (Optional if sending PDF/File)</label>
-                            <textarea name="message" rows="3" class="textarea" placeholder="Hello from {{ config('app.name', 'XoftAPI') }}!">{{ old('message') }}</textarea>
+                            <textarea name="message" rows="3" class="textarea" placeholder="Hello from {{ config('app.name', 'JasApi') }}!">{{ old('message') }}</textarea>
                         </div>
                         <div class="send-file-grid">
                             <div>
@@ -374,7 +374,7 @@
   -H "Content-Type: application/json" \
   -d '{
     "chatId": "919876543210",
-    "message": "Hello from {{ config('app.name', 'XoftAPI') }}!"
+    "message": "Hello from {{ config('app.name', 'JasApi') }}!"
   }'</div>
 
                     <div id="api-tab-url" class="code-block" style="display:none;">curl -X POST "{{ url("/api/v1/instance/{$instance->instance_code}/sendFileByUrl/{$instance->api_token}") }}" \

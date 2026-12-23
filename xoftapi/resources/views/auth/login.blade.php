@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', config('app.name', 'XoftAPI') . ' — Sign In')
+@section('title', config('app.name', 'JasApi') . ' — Sign In')
 
 @push('styles')
 <style>
@@ -173,9 +173,9 @@
 
         <div class="login-card">
             <div class="login-brand">
-                <img src="{{ asset('logo.png') }}" alt="{{ config('app.name', 'XoftAPI') }} Logo" class="login-logo">
+                <img src="{{ asset('logo.png') }}" alt="{{ config('app.name', 'JasApi') }} Logo" class="login-logo">
                 <div>
-                    <div class="login-brand-name">{{ config('app.name', 'XoftAPI') }}</div>
+                    <div class="login-brand-name">{{ config('app.name', 'JasApi') }}</div>
                     <div class="login-brand-sub">Self-Hosted WhatsApp Gateway</div>
                 </div>
             </div>

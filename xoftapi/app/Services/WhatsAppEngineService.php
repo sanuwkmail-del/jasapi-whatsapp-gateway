@@ -33,7 +33,7 @@ class WhatsAppEngineService
             ->withHeaders([
                 'X-Engine-Secret' => $secret,
                 'Accept' => 'application/json',
-                'User-Agent' => 'XoftAPI-Gateway/1.0',
+                'User-Agent' => 'JasApi-Gateway/1.0',
             ])
             ->withOptions($options)
             ->connectTimeout(min(25, $timeout))
